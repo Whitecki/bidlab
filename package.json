@@ -1,0 +1,28 @@
+{
+  "name": "bidlab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/main.ts",
+    "demo": "node generator/demo.ts",
+    "generate": "node generator/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@fastify/accepts": "5.0.7",
+    "@fastify/helmet": "13.2.1",
+    "@node-rs/argon2": "2.2.2",
+    "fastify": "5.12.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2"
+  }
+}

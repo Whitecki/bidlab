@@ -1,0 +1,4 @@
+node_modules/
+.env
+sensors.local.json
+.DS_Store
