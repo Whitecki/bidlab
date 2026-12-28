@@ -49,7 +49,23 @@ node generator/cli.ts live --api http://localhost:3000 --source sine --min 0 --m
 ```bash
 createdb bidlab_test
 TEST_DATABASE_URL=postgres://localhost/bidlab_test npm test     # deletes all data in this database
+npm run test:contract                                           # only the contract tests, on the same database
+npm run test:mutants                                            # breaks the server on purpose and runs them again
 node contract/zai-tests.mjs --app http://localhost:3000 --user admin --pass '...' --stage E1
+```
+
+The tests in `test/contract/` check the API from outside, over HTTP. Each test stands for one class of
+inputs that must get the same answer, with extra tests on both sides of every limit. Every response is
+compared with the schema in `contract/zai-api-26z.yaml`, and the last test fails when a status from that file
+was never seen.
+
+`npm run test:mutants` adds one fault at a time to a copy of the code, for example "max is not checked", and
+expects the contract tests to fail. It fails when a fault goes unnoticed.
+
+The contract tests also run against a deployed application. They delete the series that they create:
+
+```bash
+CONTRACT_API_URL=https://bidlab.onrender.com ADMIN_USERNAME=admin ADMIN_PASSWORD='...' npm run test:contract
 ```
 
 ## Database

@@ -25,4 +25,5 @@ jobs:
       - run: npm run typecheck
       - run: psql "$DATABASE_URL" -c 'CREATE DATABASE bidlab_test'
       - run: npm test
+      - run: npm run test:mutants
       - run: scripts/contract-check.sh

@@ -11,7 +11,9 @@
     "demo": "node generator/demo.ts",
     "generate": "node generator/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'test/**/*.test.ts'"
+    "test": "node --test 'test/**/*.test.ts'",
+    "test:contract": "node --test test/contract/contract.test.ts",
+    "test:mutants": "node test/mutants/run.ts"
   },
   "dependencies": {
     "@fastify/accepts": "5.0.7",
@@ -23,6 +25,9 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
-    "typescript": "7.1.2"
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "typescript": "7.1.2",
+    "yaml": "2.9.1"
   }
 }
