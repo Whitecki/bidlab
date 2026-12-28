@@ -15,16 +15,24 @@ export function parseIdList(raw: string, field: string): number[] {
   return ids.map(Number);
 }
 
+function isCalendarDay(day: string): boolean {
+  const midnight = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(midnight.getTime()) && midnight.toISOString().startsWith(day);
+}
+
 export function parseTimestamp(raw: string, field: string): Date {
   const instant = new Date(raw);
-  if (!TIMESTAMP.test(raw) || Number.isNaN(instant.getTime())) {
+  if (!TIMESTAMP.test(raw) || Number.isNaN(instant.getTime()) || !isCalendarDay(raw.slice(0, 10))) {
     throw invalidField(400, field, 'must be an ISO 8601 date and time with a time zone');
   }
   return instant;
 }
 
-export function requireText(value: string | null | undefined, field: string): void {
-  if (value == null) return;
+export function refuseControlCharacters(value: string | null | undefined, field: string): void {
+  if (value && CONTROL_CHARACTERS.test(value)) throw invalidField(422, field, 'must not contain control characters');
+}
+
+export function requireText(value: string, field: string): void {
   if (value.trim() === '') throw invalidField(422, field, 'must not be blank');
-  if (CONTROL_CHARACTERS.test(value)) throw invalidField(422, field, 'must not contain control characters');
+  refuseControlCharacters(value, field);
 }

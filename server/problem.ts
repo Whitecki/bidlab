@@ -1,6 +1,8 @@
 import { STATUS_CODES } from 'node:http';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 
+const RULE_KEYWORDS = ['minLength', 'maxLength', 'pattern'];
+
 export interface FieldError {
   field: string;
   message: string;
@@ -44,7 +46,8 @@ function toProblem(error: FastifyError | Problem): Problem {
       field: issue.instancePath.slice(1) || String(issue.params.missingProperty ?? 'body'),
       message: issue.message ?? 'is invalid',
     }));
-    return new Problem(400, 'The request body is invalid', errors);
+    const onlyRulesBroken = error.validation.every((issue) => RULE_KEYWORDS.includes(issue.keyword));
+    return new Problem(onlyRulesBroken ? 422 : 400, 'The request body is invalid', errors);
   }
   if (error.statusCode && error.statusCode < 500) return new Problem(error.statusCode, error.message);
   return new Problem(500, 'Unexpected server error');

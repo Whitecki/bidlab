@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { adminOnly } from './auth.ts';
 import { withTransaction } from './database.ts';
 import { invalidField, Problem } from './problem.ts';
-import { parseResourceId, requireText } from './validation.ts';
+import { parseResourceId, refuseControlCharacters, requireText } from './validation.ts';
 
 interface SeriesInput {
   name: string;
@@ -39,8 +39,8 @@ const seriesBody = {
 
 function columnValues(input: SeriesInput): unknown[] {
   requireText(input.name, 'name');
-  requireText(input.icon, 'icon');
-  requireText(input.unit, 'unit');
+  refuseControlCharacters(input.icon, 'icon');
+  refuseControlCharacters(input.unit, 'unit');
   if (input.minValue >= input.maxValue) throw invalidField(422, 'minValue', 'must be lower than maxValue');
   return [input.name, input.minValue, input.maxValue, input.color, input.icon ?? null, input.unit ?? null];
 }
