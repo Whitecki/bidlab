@@ -39,6 +39,10 @@ const measurementBody = {
   properties: { value: { type: 'number' }, timestamp: { type: 'string' } },
 } as const;
 
+function withoutMissingSensor({ sensorId, ...measurement }: Measurement) {
+  return sensorId === null ? measurement : { ...measurement, sensorId };
+}
+
 function apiKeyDigest(request: FastifyRequest): Buffer {
   const key = request.headers['x-api-key'];
   if (typeof key !== 'string' || key === '') throw new Problem(401, 'A valid sensor API key is required');
@@ -116,7 +120,7 @@ export function measurementRoutes(app: FastifyInstance, pool: pg.Pool): void {
           ORDER BY measured_at ${direction}, id ${direction} LIMIT $4`,
         values,
       );
-      return rows;
+      return rows.map(withoutMissingSensor);
     },
   );
 
@@ -125,7 +129,7 @@ export function measurementRoutes(app: FastifyInstance, pool: pg.Pool): void {
       parseResourceId(params.id),
     ]);
     if (!rows[0]) throw new Problem(404, 'The measurement does not exist');
-    return rows[0];
+    return withoutMissingSensor(rows[0]);
   });
 
   app.post<{ Body: { value: number; timestamp?: string } }>(

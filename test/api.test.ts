@@ -114,6 +114,22 @@ test('rejects a sensor for a series id that is not a number', async () => {
   assert.equal(response.statusCode, 422);
 });
 
+test('leaves out the sensor id of a measurement after the sensor is unregistered', async () => {
+  // given
+  const { series, sensor, key } = await createSensor();
+  const { id } = (await send('POST', '/api/measurements', { value: 42 }, key)).json();
+  assert.equal((await send('GET', `/api/measurements/${id}`)).json().sensorId, sensor.id);
+  // when
+  await asAdmin('DELETE', `/api/sensors/${sensor.id}`);
+  // then
+  const [listed] = (await send('GET', `/api/measurements?series=${series.id}`)).json();
+  const single = (await send('GET', `/api/measurements/${id}`)).json();
+  for (const measurement of [listed, single]) {
+    assert.equal(measurement.value, 42);
+    assert.equal('sensorId' in measurement, false);
+  }
+});
+
 test('keeps the old range when the new one excludes stored measurements', async () => {
   // given
   const { series, key } = await createSensor();
